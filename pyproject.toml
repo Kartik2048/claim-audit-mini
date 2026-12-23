@@ -1,0 +1,19 @@
+[project]
+name = "claim-audit-mini"
+version = "0.1.0"
+description = "Cross-platform evaluation harness for cloud IAM and security claim auditing."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "networkx>=3.3",
+    # checkov>=3.2 lives in requirements-checkov.txt (pins networkx<2.7)
+    "inspect-ai>=0.3",
+    "pytest>=8.0",
+    "rich>=13.7",
+    "scipy>=1.13",
+    "google-genai>=1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

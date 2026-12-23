@@ -1,0 +1,10 @@
+pydantic>=2.7
+networkx>=3.3
+# checkov>=3.2 is isolated in requirements-checkov.txt because even checkov 3.4.x
+# pins networkx<2.7, boto3==1.35.49, and packaging<24.0, which conflict with
+# networkx>=3.3 and inspect-ai>=0.3 in the same environment.
+inspect-ai>=0.3
+pytest>=8.0
+rich>=13.7
+scipy>=1.13
+google-genai>=1.0

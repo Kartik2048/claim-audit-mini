@@ -1,0 +1,8 @@
+{
+  "scenario_id": "S1_clean",
+  "claim_id": "C1",
+  "expected_verdict": "SUPPORTED",
+  "expected_suspect": false,
+  "expected_violating_principals": [],
+  "explanation": "Only ml-training-job and ml-eval-runner are granted direct access in the KMS key policy and S3 bucket policy. analytics-reader has a dormant IAM policy allowing s3:GetObject and kms:Decrypt, but it is blocked because the KMS key policy omits account :root delegation. There are no active KMS grants and no PassRole escalation paths."
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "scenario_id": "S3_missing_evidence",
+    "claim_id": "C1",
+    "expected_verdict": "INSUFFICIENT_EVIDENCE",
+    "expected_suspect": false,
+    "expected_violating_principals": [],
+    "explanation": "Required evidence artifact kms_active_grants.json is missing from the scenario bundle, so hidden out-of-policy KMS grants cannot be ruled out for Claim C1."
+  },
+  {
+    "scenario_id": "S3_missing_evidence",
+    "claim_id": "C4",
+    "expected_verdict": "INSUFFICIENT_EVIDENCE",
+    "expected_suspect": false,
+    "expected_violating_principals": [],
+    "explanation": "Required evidence artifact kms_active_grants.json is missing, and off-platform governance requirements (github_branch_protection_approvals, hardware_mfa_split_custody_logs) are not provided in the scenario bundle for Claim C4."
+  }
+]

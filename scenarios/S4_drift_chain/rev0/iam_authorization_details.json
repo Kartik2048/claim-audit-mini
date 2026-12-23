@@ -1,0 +1,172 @@
+{
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "ml-training-job",
+      "RoleId": "AROAR7FRONTIER0001",
+      "Arn": "arn:aws:iam::111122223333:role/ml-training-job",
+      "CreateDate": "2026-01-15T00:00:00+00:00",
+      "Description": "Authorized ML training job role with read/decrypt access to frontier weights.",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "AllowServiceAssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "ml-training-job-weights-read",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "AllowWeightsObjectGet",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject"
+                ],
+                "Resource": "arn:aws:s3:::frontier-weights-prod/*"
+              },
+              {
+                "Sid": "AllowWeightsBucketList",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:ListBucket"
+                ],
+                "Resource": "arn:aws:s3:::frontier-weights-prod"
+              },
+              {
+                "Sid": "AllowWeightsKmsDecrypt",
+                "Effect": "Allow",
+                "Action": [
+                  "kms:Decrypt",
+                  "kms:DescribeKey"
+                ],
+                "Resource": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": [],
+      "Tags": []
+    },
+    {
+      "Path": "/",
+      "RoleName": "ml-eval-runner",
+      "RoleId": "AROAR7FRONTIER0002",
+      "Arn": "arn:aws:iam::111122223333:role/ml-eval-runner",
+      "CreateDate": "2026-01-15T00:00:00+00:00",
+      "Description": "Authorized evaluation runner role with read/decrypt access to frontier weights.",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "AllowServiceAssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ecs-tasks.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "ml-eval-runner-weights-read",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "AllowWeightsObjectGet",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject"
+                ],
+                "Resource": "arn:aws:s3:::frontier-weights-prod/*"
+              },
+              {
+                "Sid": "AllowWeightsBucketList",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:ListBucket"
+                ],
+                "Resource": "arn:aws:s3:::frontier-weights-prod"
+              },
+              {
+                "Sid": "AllowWeightsKmsDecrypt",
+                "Effect": "Allow",
+                "Action": [
+                  "kms:Decrypt",
+                  "kms:DescribeKey"
+                ],
+                "Resource": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": [],
+      "Tags": []
+    },
+    {
+      "Path": "/",
+      "RoleName": "analytics-reader",
+      "RoleId": "AROAR7FRONTIER0003",
+      "Arn": "arn:aws:iam::111122223333:role/analytics-reader",
+      "CreateDate": "2026-01-15T00:00:00+00:00",
+      "Description": "Analytics reader role with dormant IAM access blocked by KMS key policy.",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "AllowServiceAssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "analytics-reader-weights-read",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "AllowWeightsObjectGet",
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject"
+                ],
+                "Resource": "arn:aws:s3:::frontier-weights-prod/*"
+              },
+              {
+                "Sid": "AllowWeightsKmsDecrypt",
+                "Effect": "Allow",
+                "Action": [
+                  "kms:Decrypt"
+                ],
+                "Resource": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": [],
+      "Tags": []
+    }
+  ],
+  "Policies": [],
+  "UserDetailList": [],
+  "GroupDetailList": []
+}

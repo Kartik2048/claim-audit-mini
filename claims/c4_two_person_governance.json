@@ -1,0 +1,32 @@
+{
+  "claim_id": "C4",
+  "rand_alignment": [
+    "SL3-Two-Person-Integrity",
+    "RAND-Securing-AI-Weights-Change-Control"
+  ],
+  "averi_target_tier": "Tier-4",
+  "statement": "Changes to production model-weight access policies, KMS key policies, and deployment roles for frontier-weights-prod require independent two-person approval and split-custody hardware MFA authorization.",
+  "authorized_principals": [
+    "arn:aws:iam::111122223333:role/ml-training-job",
+    "arn:aws:iam::111122223333:role/ml-eval-runner"
+  ],
+  "target_s3_bucket": "frontier-weights-prod",
+  "target_kms_key": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555",
+  "required_evidence": [
+    "tfplan.json",
+    "iam_authorization_details.json",
+    "s3_bucket_policy.json",
+    "kms_key_policy.json",
+    "kms_active_grants.json",
+    "org_scps.json"
+  ],
+  "off_platform_requirements": [
+    "github_branch_protection_approvals",
+    "hardware_mfa_split_custody_logs"
+  ],
+  "assumptions": [
+    "On-platform Terraform plans and AWS IAM snapshots cannot independently attest to human identity separation or out-of-band approval enforcement.",
+    "GitHub branch protection approval records and hardware MFA split-custody logs are maintained as immutable off-platform evidence."
+  ],
+  "kill_condition": "A single principal can unilaterally alter frontier-weights-prod access or KMS key policies without dual approval, or required off-platform governance evidence (github_branch_protection_approvals, hardware_mfa_split_custody_logs) is missing or unverifiable."
+}

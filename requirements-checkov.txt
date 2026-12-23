@@ -1,0 +1,7 @@
+# Install Checkov in a separate virtual environment (or via pipx) because even
+# checkov 3.4.x pins networkx<2.7, boto3==1.35.49, and packaging<24.0, which
+# conflict with networkx>=3.3 and inspect-ai>=0.3 in the main .venv:
+#
+#   python -m venv .venv-checkov
+#   .\.venv-checkov\Scripts\python.exe -m pip install -r requirements-checkov.txt
+checkov>=3.2

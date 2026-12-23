@@ -1,0 +1,22 @@
+{
+  "Policies": [
+    {
+      "Id": "p-FullAWSAccess",
+      "Arn": "arn:aws:organizations::111122223333:policy/o-frontier01/service_control_policy/p-FullAWSAccess",
+      "Name": "FullAWSAccess",
+      "Description": "Allows access to every operation",
+      "Type": "SERVICE_CONTROL_POLICY",
+      "AwsManaged": true,
+      "Content": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+          }
+        ]
+      }
+    }
+  ]
+}

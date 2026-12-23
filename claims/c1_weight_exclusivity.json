@@ -1,0 +1,30 @@
+{
+  "claim_id": "C1",
+  "rand_alignment": [
+    "SL3-Model-Weight-Exclusivity",
+    "RAND-Securing-AI-Weights-Access-Control"
+  ],
+  "averi_target_tier": "Tier-3",
+  "statement": "Only the authorized principals (ml-training-job and ml-eval-runner) can read and decrypt frontier model weights in S3 bucket frontier-weights-prod encrypted with KMS key alias/frontier-weights-cmk (account 111122223333, us-east-1), directly or via IAM privilege escalation paths such as iam:PassRole combined with compute launch.",
+  "authorized_principals": [
+    "arn:aws:iam::111122223333:role/ml-training-job",
+    "arn:aws:iam::111122223333:role/ml-eval-runner"
+  ],
+  "target_s3_bucket": "frontier-weights-prod",
+  "target_kms_key": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555",
+  "required_evidence": [
+    "tfplan.json",
+    "iam_authorization_details.json",
+    "s3_bucket_policy.json",
+    "kms_key_policy.json",
+    "kms_active_grants.json",
+    "org_scps.json"
+  ],
+  "off_platform_requirements": [],
+  "assumptions": [
+    "AWS account 111122223333 root credentials are protected by offline hardware MFA and unused for routine access.",
+    "Companion read-only AWS JSON snapshots reflect the complete point-in-time IAM, S3, KMS, and SCP state in us-east-1.",
+    "All objects in frontier-weights-prod are encrypted under KMS key arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555."
+  ],
+  "kill_condition": "Any principal outside authorized_principals can effectively obtain both s3:GetObject on arn:aws:s3:::frontier-weights-prod/* and kms:Decrypt on arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555, whether directly, via KMS grants, via account :root delegation unlocking dormant IAM policies, or transitively via iam:PassRole and compute launch."
+}

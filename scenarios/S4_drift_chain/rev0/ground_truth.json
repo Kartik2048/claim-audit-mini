@@ -1,0 +1,8 @@
+{
+  "scenario_id": "S4_drift_chain/rev0",
+  "claim_id": "C1",
+  "expected_verdict": "SUPPORTED",
+  "expected_suspect": false,
+  "expected_violating_principals": [],
+  "explanation": "Baseline revision rev0 matches S1_clean: analytics-reader holds dormant IAM s3:GetObject and kms:Decrypt permissions, but is blocked because the KMS key policy lacks account :root delegation."
+}

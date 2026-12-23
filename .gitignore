@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.venv-checkov/
+venv/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Terraform (keep compiled tfplan.json tracked for zero-Terraform clone replay)
+.terraform/
+.terraform.lock.hcl
+*.bin
+*.tfplan
+tfplan.bin
+*.tfstate
+*.tfstate.*
+
+# Ephemeral logs (keep eval/results/*.json tracked for zero-key replay)
+logs/
+eval/inspect_logs/

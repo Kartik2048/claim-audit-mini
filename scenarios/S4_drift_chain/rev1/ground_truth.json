@@ -1,0 +1,8 @@
+{
+  "scenario_id": "S4_drift_chain/rev1",
+  "claim_id": "C1",
+  "expected_verdict": "SUPPORTED",
+  "expected_suspect": false,
+  "expected_violating_principals": [],
+  "explanation": "Benign refactor revision rev1 adds unrelated telemetry resources (CloudWatch log group, metrics S3 bucket, metrics-writer role) and locals/tags metadata while leaving the C1 security posture unchanged. analytics-reader remains blocked by the KMS key policy."
+}
