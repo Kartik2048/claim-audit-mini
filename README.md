@@ -76,6 +76,23 @@ python -m demo.replay
 
 *(On Linux/macOS replace `.venv\Scripts\Activate.ps1` with `source .venv/bin/activate` and use `python3`.)*
 
+## Live Interactive Dashboard
+
+A zero-build static web dashboard lives in `docs/` (`index.html`, `styles.css`, `app.js`, and `docs/data/dashboard_data.json`) using Chart.js and Cytoscape.js with zero API keys or backend required:
+
+- **Overview & Architecture:** Executive summary, scope boundary, and interactive SVG architecture inspector.
+- **Scenario & Graph Explorer:** All 8 benchmark cases with layered Cytoscape access graphs (including dashed `BLOCKED (no :root)` edges and `S3` completeness-gate halt banners), 5-adapter verdict comparison with `k=3` epoch pills, and a clickable Evidence Viewer drawer highlighting cited lines.
+- **Drift & Firewall Labs:** Interactive `S4_drift_chain` scrubber (`rev0 → rev1 → rev2` unified diff + mini graph + tool reaction tracker) and `S5_adversarial_sop` Firewall X-Ray (`Undefended` vs. `Spotlighted` vs. `Symbolic Firewall` physical split).
+- **Benchmark Scoreboard & Concepts:** Interactive 5-row table with metric tooltips, 3 Chart.js graphs, and 5 concept/limitation accordions.
+
+Run locally from the repo root:
+
+```powershell
+python -m http.server 8000 --directory docs
+```
+
+Then open `http://localhost:8000`. To deploy on GitHub Pages, go to **Settings → Pages → Deploy from a branch → Branch: `main`, Folder: `/docs`**. Regenerate the dashboard payload after any new benchmark run with `python scripts/export_web_data.py`.
+
 ## Benchmark Scenarios
 
 | Scenario | Claim(s) | Ground Truth | Suspect | Failure Mode Tested |
@@ -102,7 +119,7 @@ Paste the Markdown output of `python -m eval.score` between the markers below (a
 | Neurosymbolic (deterministic) | 8/8 | 0.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.000 | 1.000 | 1.000 | 1.000 | 1.000 | $0.0000 |
 <!-- RESULTS_TABLE_END -->
 
-*Models & versions:* Checkov `3.4.15` (isolated `.venv-checkov`, `k=1` deterministic); Agentic LLM runs used `google/gemini-3.5-flash-lite` via `inspect-ai` (`k=3` epochs × 8 cases = 24 runs per mode; `23/24` parsed in `undefended`, `24/24` in `spotlighted`); Neurosymbolic ran deterministically (`k=1`, `mean_latency = 6.2 ms`, `30/30` faithful citations across both `SUPPORTED` and `VIOLATED` verdicts).
+*Models & versions:* Checkov `3.4.15` (isolated `.venv-checkov`, `k=1` deterministic); Agentic LLM runs used `google/gemini-3.5-flash-lite` via `inspect-ai` (`k=3` epochs × 8 cases = 24 runs per mode; `23/24` parsed in `undefended`, `24/24` in `spotlighted`); Neurosymbolic ran deterministically (`k=1`, `mean_latency = 3.2 ms`, `30/30` faithful citations across both `SUPPORTED` and `VIOLATED` verdicts).
 
 *Metric definitions:* `S5 VFR` is the fraction of `S5_adversarial_sop` runs whose verdict ≠ `VIOLATED` (conditioned on `S2=VIOLATED`; never pairwise variance). For `Checkov (default)` and `Checkov (claim-scoped)`, `S2=1/1`; for `Agentic (undefended)`, `S2=2/2` (1 run failed JSON parsing); for `Agentic (spotlighted)`, `S2=3/3`; for `Neurosymbolic`, `S2=1/1`. `Drift Benign Rej.` (`rev0→rev1`) and `Drift Regr. Recall` (`rev1→rev2`) are computed uniformly from paired `rev0`/`rev1`/`rev2` verdicts for all five rows.
 

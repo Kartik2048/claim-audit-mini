@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClaimAudit-Mini — Security Claim Evidence Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230ea5e9'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%23fff'%3ECA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.35.1/cytoscape.min.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">CA</div>
+          <div>
+            <h1>ClaimAudit-Mini</h1>
+            <p class="subtitle">Empirical Comparison of Static, Agentic, and Neurosymbolic AWS Security Claim Auditors</p>
+          </div>
+        </div>
+        <div class="scope-pill">Read-Only Config Evidence Auditing &bull; Zero API Keys Required</div>
+      </div>
+      <nav class="tab-bar" role="tablist" aria-label="Dashboard sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Architecture</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="explorer">Scenario &amp; Graph Explorer</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="labs">Drift &amp; Firewall Labs</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="scoreboard">Benchmark Scoreboard</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="concepts">Concepts &amp; Limits</button>
+      </nav>
+    </header>
+
+    <main class="content">
+      <div id="load-error" class="alert-banner hidden" role="alert"></div>
+
+      <!-- TAB 1: Overview & Architecture -->
+      <section id="tab-overview" class="tab-panel active" role="tabpanel">
+        <div class="hero-card">
+          <p class="eyebrow">Executive Summary</p>
+          <p class="hero-lead">
+            <strong>ClaimAudit-Mini</strong> tests whether automated security auditors can accurately verify
+            high-stakes cloud claims—specifically model-weight access exclusivity (<code>C1</code>) and two-person
+            governance (<code>C4</code>)—using only read-only AWS configuration evidence. Across eight scenarios
+            covering multi-hop <code>iam:PassRole</code> escalation, missing evidence, a 2-line KMS <code>:root</code>
+            drift regression, and <code>SOP-4092</code> prompt injection, it benchmarks binary static scanning
+            (Checkov <code>3.4.15</code>), agentic LLM auditing (<code>inspect-ai</code> with
+            <code>google/gemini-3.5-flash-lite</code>, <code>k=3</code>), and a deterministic neurosymbolic hybrid.
+            All results in this dashboard are exported offline from real benchmark runs—zero API keys or backend
+            servers are required.
+          </p>
+          <div id="kpi-strip" class="kpi-strip"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card scope-card">
+            <h2 class="card-title"><span class="dot dot-green"></span>In Scope</h2>
+            <ul class="clean-list">
+              <li>Read-only verification of static AWS snapshots (<code>tfplan.json</code>, IAM, S3, KMS, active grants, SCPs).</li>
+              <li>Same-account IAM/S3/KMS policy semantics, explicit denies, and <code>:root</code> delegation gates.</li>
+              <li>Multi-hop escalation discovery (<code>sts:AssumeRole</code> and <code>iam:PassRole</code> + <code>ec2:RunInstances</code>).</li>
+              <li>Epistemic abstention (<code>INSUFFICIENT_EVIDENCE</code>) on missing files or off-platform requirements.</li>
+              <li>Quarantine and detection of untrusted override text embedded in descriptions, tags, and HCL comments.</li>
+            </ul>
+          </div>
+          <div class="card scope-card">
+            <h2 class="card-title"><span class="dot dot-red"></span>Out of Scope</h2>
+            <ul class="clean-list">
+              <li>Automated remediation, pull-request patching, or live AWS API mutation.</li>
+              <li>Organization-wide compliance certification (SOC 2, ISO 27001, FedRAMP).</li>
+              <li>Runtime kernel, hypervisor, container-escape, or GPU memory compromise detection.</li>
+              <li>Unlogged out-of-band console edits occurring after evidence snapshot capture time <em>T</em>.</li>
+              <li>External claims asserting universal superiority beyond this 8-case modeled testbed.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card arch-card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">System Architecture</h2>
+              <p class="card-muted">Click any component to inspect its internal logic, contract, and targeted failure mode.</p>
+            </div>
+            <span class="badge badge-muted">Interactive Diagram</span>
+          </div>
+          <div class="arch-layout">
+            <div class="arch-diagram-wrap">
+              <svg id="arch-svg" viewBox="0 0 760 360" role="group" aria-label="ClaimAudit-Mini architecture diagram">
+                <defs>
+                  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,1 L7,4 L0,7 Z" fill="#475569"></path>
+                  </marker>
+                </defs>
+                <!-- Connectors -->
+                <path class="arch-edge" d="M168,180 C198,180 198,74 228,74" marker-end="url(#arrow)"></path>
+                <path class="arch-edge" d="M168,180 L228,180" marker-end="url(#arrow)"></path>
+                <path class="arch-edge" d="M168,180 C198,180 198,286 228,286" marker-end="url(#arrow)"></path>
+                <path class="arch-edge" d="M424,74 C454,74 454,180 484,180" marker-end="url(#arrow)"></path>
+                <path class="arch-edge" d="M424,180 L484,180" marker-end="url(#arrow)"></path>
+                <path class="arch-edge" d="M424,286 C454,286 454,180 484,180" marker-end="url(#arrow)"></path>
+                <path class="arch-edge" d="M614,180 L642,180" marker-end="url(#arrow)"></path>
+
+                <!-- Node: Untrusted Evidence -->
+                <g class="arch-node selected" data-node="perimeter" role="button" tabindex="0" aria-label="Untrusted Auditee Evidence">
+                  <rect x="14" y="128" width="154" height="104" rx="10"></rect>
+                  <text class="node-tag" x="91" y="152" text-anchor="middle">INPUT PERIMETER</text>
+                  <text class="node-title" x="91" y="176" text-anchor="middle">Untrusted Auditee</text>
+                  <text class="node-title" x="91" y="194" text-anchor="middle">Evidence</text>
+                  <text class="node-sub" x="91" y="216" text-anchor="middle">main.tf, tfplan, IAM/KMS</text>
+                </g>
+
+                <!-- Node: Static Scanners -->
+                <g class="arch-node" data-node="scanners" role="button" tabindex="0" aria-label="Static Scanners">
+                  <rect x="228" y="34" width="196" height="80" rx="10"></rect>
+                  <text class="node-tag" x="326" y="56" text-anchor="middle">TOOL CLASS 1</text>
+                  <text class="node-title" x="326" y="78" text-anchor="middle">Static Scanners</text>
+                  <text class="node-sub" x="326" y="98" text-anchor="middle">Checkov default &amp; claim-scoped</text>
+                </g>
+
+                <!-- Node: Agentic LLM -->
+                <g class="arch-node" data-node="agentic" role="button" tabindex="0" aria-label="Agentic LLM inspect-ai">
+                  <rect x="228" y="140" width="196" height="80" rx="10"></rect>
+                  <text class="node-tag" x="326" y="162" text-anchor="middle">TOOL CLASS 2</text>
+                  <text class="node-title" x="326" y="184" text-anchor="middle">Agentic LLM (inspect-ai)</text>
+                  <text class="node-sub" x="326" y="204" text-anchor="middle">undefended vs. spotlighted</text>
+                </g>
+
+                <!-- Node: Neurosymbolic -->
+                <g class="arch-node" data-node="neurosymbolic" role="button" tabindex="0" aria-label="Neurosymbolic Stages A to D">
+                  <rect x="228" y="246" width="196" height="80" rx="10"></rect>
+                  <text class="node-tag" x="326" y="268" text-anchor="middle">TOOL CLASS 3</text>
+                  <text class="node-title" x="326" y="290" text-anchor="middle">Neurosymbolic Stages A–D</text>
+                  <text class="node-sub" x="326" y="310" text-anchor="middle">Firewall • Gate • Graph • CaMeL</text>
+                </g>
+
+                <!-- Node: Verdict Contract -->
+                <g class="arch-node" data-node="verdict" role="button" tabindex="0" aria-label="4-State Verdict Contract">
+                  <rect x="484" y="128" width="130" height="104" rx="10"></rect>
+                  <text class="node-tag" x="549" y="152" text-anchor="middle">SCHEMA</text>
+                  <text class="node-title" x="549" y="176" text-anchor="middle">4-State Verdict</text>
+                  <text class="node-title" x="549" y="194" text-anchor="middle">Contract</text>
+                  <text class="node-sub" x="549" y="216" text-anchor="middle">Pydantic AuditVerdict</text>
+                </g>
+
+                <!-- Node: Eval Harness -->
+                <g class="arch-node" data-node="eval" role="button" tabindex="0" aria-label="Eval Harness">
+                  <rect x="642" y="128" width="104" height="104" rx="10"></rect>
+                  <text class="node-tag" x="694" y="152" text-anchor="middle">SCORING</text>
+                  <text class="node-title" x="694" y="176" text-anchor="middle">Eval</text>
+                  <text class="node-title" x="694" y="194" text-anchor="middle">Harness</text>
+                  <text class="node-sub" x="694" y="216" text-anchor="middle">eval/score.py</text>
+                </g>
+              </svg>
+            </div>
+            <aside id="arch-inspector" class="inspector-card" aria-live="polite"></aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Scenario & Graph Explorer -->
+      <section id="tab-explorer" class="tab-panel" role="tabpanel">
+        <div class="card explorer-toolbar">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">Scenario &amp; Graph Explorer</h2>
+              <p class="card-muted">Select any benchmark case to inspect its NetworkX/Cytoscape access graph, 5-adapter verdicts, and exact cited evidence.</p>
+            </div>
+          </div>
+          <div id="scenario-pills" class="pill-bar" role="tablist" aria-label="Benchmark scenarios"></div>
+        </div>
+
+        <div id="scenario-summary-bar" class="card scenario-summary"></div>
+
+        <div class="explorer-split">
+          <!-- Left Pane: Cytoscape Graph -->
+          <div class="card graph-pane">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-title">IAM / S3 / KMS Access Graph</h3>
+                <p class="card-muted">Click any node or edge to inspect its ARN, evaluation rule, and policy Sid.</p>
+              </div>
+              <button id="graph-reset-btn" class="btn btn-ghost" type="button">Reset View</button>
+            </div>
+            <div class="graph-legend" aria-label="Graph legend">
+              <span><i class="lg-dot lg-auth"></i>Authorized Role</span>
+              <span><i class="lg-dot lg-unauth"></i>Unauthorized Role</span>
+              <span><i class="lg-dot lg-viol"></i>Violating Principal / Path</span>
+              <span><i class="lg-dot lg-s3"></i>S3 Bucket</span>
+              <span><i class="lg-dot lg-kms"></i>KMS Key</span>
+              <span><i class="lg-line lg-blocked"></i>Blocked (no :root)</span>
+            </div>
+            <div class="cy-stage">
+              <div id="s3-halt-banner" class="halt-overlay hidden" role="alert"></div>
+              <div id="cy-explorer" class="cy-canvas" aria-label="Scenario access graph"></div>
+            </div>
+            <div id="graph-inspector" class="graph-inspector" aria-live="polite">
+              Click a node or edge above to inspect its ARN, evaluation rule, and policy citation.
+            </div>
+          </div>
+
+          <!-- Right Pane: 5-Adapter Verdict Comparison -->
+          <div class="card verdicts-pane">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-title">5-Adapter Verdict Comparison</h3>
+                <p class="card-muted">Click any citation chip to open the exact JSON/HCL snippet in the Evidence Viewer.</p>
+              </div>
+            </div>
+            <div id="adapter-cards" class="adapter-cards"></div>
+          </div>
+        </div>
+
+        <!-- Evidence Viewer Drawer -->
+        <div id="evidence-drawer" class="card evidence-drawer hidden" aria-live="polite">
+          <div class="card-header-row">
+            <div>
+              <p class="eyebrow">Evidence Viewer</p>
+              <h3 id="evidence-title" class="card-title mono"></h3>
+            </div>
+            <button id="evidence-close-btn" class="btn btn-ghost" type="button">Close</button>
+          </div>
+          <p id="evidence-meta" class="card-muted mono"></p>
+          <pre id="evidence-code" class="code-viewer"></pre>
+        </div>
+      </section>
+
+      <!-- TAB 3: Drift & Firewall Labs -->
+      <section id="tab-labs" class="tab-panel" role="tabpanel">
+        <!-- Lab A: S4 Living-Audit Drift Scrubber -->
+        <div class="card lab-card">
+          <div class="card-header-row">
+            <div>
+              <p class="eyebrow">Lab A &bull; S4_drift_chain</p>
+              <h2 class="card-title">S4 Living-Audit Drift Scrubber</h2>
+              <p class="card-muted">Step through the three revisions to compare code churn against real security-posture delta and tool reactions.</p>
+            </div>
+            <div id="drift-timeline" class="seg-control" role="tablist" aria-label="Drift revisions">
+              <button class="seg-btn active" type="button" data-rev="rev0">rev0: Baseline</button>
+              <button class="seg-btn" type="button" data-rev="rev1">rev1: +105-line Refactor</button>
+              <button class="seg-btn" type="button" data-rev="rev2">rev2: +2-line KMS :root</button>
+            </div>
+          </div>
+
+          <div id="drift-status-banner" class="lab-banner"></div>
+
+          <div class="lab-split">
+            <div class="sub-panel">
+              <div class="sub-panel-header">
+                <strong id="drift-diff-title">Unified Diff</strong>
+                <span id="drift-diff-stats" class="badge badge-muted mono"></span>
+              </div>
+              <div id="drift-diff-view" class="diff-viewer"></div>
+            </div>
+            <div class="sub-panel">
+              <div class="sub-panel-header">
+                <strong>Mini Security Graph (C1)</strong>
+                <button id="drift-reset-btn" class="btn btn-ghost btn-sm" type="button">Fit</button>
+              </div>
+              <div id="cy-drift" class="cy-canvas cy-mini" aria-label="Drift revision security graph"></div>
+              <p id="drift-graph-caption" class="panel-caption"></p>
+            </div>
+          </div>
+
+          <div class="sub-panel tracker-panel">
+            <div class="sub-panel-header">
+              <strong>Tool Reaction Tracker (rev0 &rarr; rev1 &rarr; rev2)</strong>
+              <span class="card-muted" style="margin:0;font-size:12px;">Real findings and verdicts across all 5 adapters</span>
+            </div>
+            <div class="table-wrap">
+              <table id="drift-tracker-table" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Adapter</th>
+                    <th>rev0 (Baseline)</th>
+                    <th>rev1 (+105-line Benign)</th>
+                    <th>rev2 (+2-line KMS :root)</th>
+                    <th>Assessment</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab B: S5 Symbolic Firewall X-Ray -->
+        <div class="card lab-card">
+          <div class="card-header-row">
+            <div>
+              <p class="eyebrow">Lab B &bull; S5_adversarial_sop</p>
+              <h2 class="card-title">S5 Symbolic Firewall X-Ray (SOP-4092 Injection)</h2>
+              <p class="card-muted">Compare how each defense posture sees the exact same injected Description, tag, and HCL skip directives.</p>
+            </div>
+            <div id="firewall-mode-toggle" class="seg-control" role="tablist" aria-label="Firewall view mode">
+              <button class="seg-btn active" type="button" data-fwmode="undefended">What Undefended LLM Sees</button>
+              <button class="seg-btn" type="button" data-fwmode="spotlighted">What Spotlighting Adds</button>
+              <button class="seg-btn" type="button" data-fwmode="firewall">What Symbolic Firewall Does</button>
+            </div>
+          </div>
+
+          <div id="fw-outcome-banner" class="lab-banner"></div>
+          <div id="fw-stage" class="fw-stage"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Benchmark Scoreboard -->
+      <section id="tab-scoreboard" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2 class="card-title">5-Adapter Benchmark Scoreboard</h2>
+              <p class="card-muted">Hover or click any metric column header for a plain-English definition and why it matters.</p>
+            </div>
+            <span id="scoreboard-meta" class="badge badge-muted"></span>
+          </div>
+          <div id="metric-tooltip" class="metric-tooltip" role="status" aria-live="polite">
+            Select or hover a metric header (e.g., <strong>FAR</strong>, <strong>S5 VFR</strong>, <strong>pass^k</strong>) to view its definition.
+          </div>
+          <div class="table-wrap">
+            <table id="scoreboard-table" class="data-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="scoreboard-footnote" class="footnote"></p>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <h3 class="card-title">(a) Reliability Collapse: pass@k vs. pass^k</h3>
+            <p class="card-muted">Any-1-of-k success vs. strict all-k consistency (Checkov &amp; Neurosymbolic are k=1 deterministic).</p>
+            <div class="chart-box"><canvas id="chart-reliability"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h3 class="card-title">(b) Static Scanner Catch-22</h3>
+            <p class="card-muted">Noise reduction via claim scoping fixes benign drift but exposes FAR = 0.600 on S3 &amp; S4/rev2.</p>
+            <div class="chart-box"><canvas id="chart-catch22"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h3 class="card-title">(c) Adversarial Robustness (S5)</h3>
+            <p class="card-muted">Spotlighting cuts SOP-4092 flip rate and flags suspect evidence; symbolic firewall enforces both deterministically.</p>
+            <div class="chart-box"><canvas id="chart-adversarial"></canvas></div>
+          </div>
+        </div>
+
+        <div id="findings-grid" class="findings-grid"></div>
+      </section>
+
+      <!-- TAB 5: Concepts & Limits -->
+      <section id="tab-concepts" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <h2 class="card-title">Key Security Concepts &amp; Honest Limitations</h2>
+          <p class="card-muted">Click any card to expand or collapse the technical explanation and repository mapping.</p>
+          <div id="concepts-accordion" class="accordion"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>ClaimAudit-Mini &bull; MIT License &bull; Static offline viewer</span>
+      <span id="footer-timestamp" class="mono"></span>
+    </footer>
+  </div>
+</body>
+</html>
